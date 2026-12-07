@@ -1,0 +1,28 @@
+# Secrets & credentials (never commit)
+FTP Accounts.txt
+BunnyCDN.txt
+Mail.txt
+.env
+.env.*
+*.pem
+.git-credentials
+
+# Runtime / server data
+site/private/data/
+site/private/cache/
+*.sqlite
+*.db
+*.sqlite3
+
+# Local archives & legacy trees
+backups/
+concepts/
+localfriends/
+
+# Tooling
+__pycache__/
+*.pyc
+.Python
+.DS_Store
+Thumbs.db
+desktop.ini
