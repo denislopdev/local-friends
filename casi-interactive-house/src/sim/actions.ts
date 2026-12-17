@@ -1,4 +1,5 @@
 import { siteConfig } from '../config/site.config';
+import { services } from '../config/services.config';
 import { APPLIANCE_BY_ID, APPLIANCE_IDS } from '../core/appliances';
 import { isBroken, isHealthy, getGame, useGame, type SpeedMode } from '../core/store';
 import { track } from '../core/events';
@@ -127,7 +128,7 @@ export const actions = {
   bookingForAppliance(id: ApplianceId) {
     const a = APPLIANCE_BY_ID[id];
     const broken = isBroken(getGame().appl[id].state);
-    actions.openBooking({ applianceType: a.name, source: 'card', problem: broken ? '' : '' });
+    actions.openBooking({ applianceType: services[a.type].label, source: 'card', problem: broken ? a.brokenText : '' });
   },
 
   closeModal() {

@@ -547,13 +547,6 @@ export class Sim {
       simBus.emit({ type: 'van', phase: 'leave' });
       const g = getGame();
       g.set({ offer: true });
-      g.toast('We fix more than virtual appliances.', 'good', {
-        ttl: 9000,
-        action: {
-          label: 'Book a Real Technician',
-          run: () => g.set({ modal: 'booking', bookingPrefill: { source: 'after-repair' } }),
-        },
-      });
     };
     if (!tech.walkTo(VAN_REAR_WALK, arrive, 0.25)) arrive();
   }
