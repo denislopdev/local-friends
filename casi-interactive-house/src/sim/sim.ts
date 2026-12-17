@@ -473,6 +473,12 @@ export class Sim {
     const g = getGame();
     const tech = this.tech;
     const queue = g.tech.queue.filter((id) => g.appl[id].state === 'awaiting' || g.appl[id].state === 'broken');
+    for (const id of APPLIANCE_IDS) {
+      if (g.appl[id].state === 'broken' && !queue.includes(id)) {
+        g.setAppl(id, { state: 'awaiting' });
+        queue.push(id);
+      }
+    }
     if (!queue.length) {
       useGame.setState({ tech: { ...g.tech, queue: [], target: null } });
       this.returnToVan();
