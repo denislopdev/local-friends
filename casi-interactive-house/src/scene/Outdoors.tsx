@@ -44,25 +44,35 @@ const patchTex = {
 };
 
 export function Patches() {
-  const items = useMemo(
-    () =>
-      GROUND_PATCHES.map((p) => {
-        const w = p.x1 - p.x0;
-        const d = p.z1 - p.z0;
+  const items = useMemo(() => {
+    type R = { x0: number; x1: number; z0: number; z1: number };
+    const out: Array<{ p: (typeof GROUND_PATCHES)[number]; r: R; mat: THREE.MeshStandardMaterial }> = [];
+    for (const p of GROUND_PATCHES) {
+      const rects: R[] = [];
+      const hit = p.x0 < POOL.x1 && p.x1 > POOL.x0 && p.z0 < POOL.z1 && p.z1 > POOL.z0;
+      if (hit) {
+        rects.push({ x0: p.x0, x1: p.x1, z0: p.z0, z1: POOL.z0 });
+        rects.push({ x0: p.x0, x1: p.x1, z0: POOL.z1, z1: p.z1 });
+        rects.push({ x0: p.x0, x1: POOL.x0, z0: POOL.z0, z1: POOL.z1 });
+        rects.push({ x0: POOL.x1, x1: p.x1, z0: POOL.z0, z1: POOL.z1 });
+      } else rects.push(p);
+      for (const r of rects) {
         const t = patchTex[p.mat]().clone();
         const size = p.mat === 'asphalt' ? 6 : p.mat === 'deck' ? 4 : 2.2;
-        t.repeat.set(w / size, d / size);
+        t.repeat.set((r.x1 - r.x0) / size, (r.z1 - r.z0) / size);
+        t.offset.set(r.x0 / size, r.z0 / size);
         t.needsUpdate = true;
-        return { p, w, d, mat: new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }) };
-      }),
-    [],
-  );
+        out.push({ p, r, mat: new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }) });
+      }
+    }
+    return out;
+  }, []);
   const dashes = useMemo(() => Array.from({ length: 24 }, (_, i) => -23 + i * 2), []);
   return (
     <group name="patches">
-      {items.map(({ p, w, d, mat }, i) => (
-        <mesh key={i} material={mat} rotation-x={-Math.PI / 2} position={[(p.x0 + p.x1) / 2, p.y, (p.z0 + p.z1) / 2]} receiveShadow renderOrder={1}>
-          <planeGeometry args={[w, d]} />
+      {items.map(({ p, r, mat }, i) => (
+        <mesh key={i} material={mat} rotation-x={-Math.PI / 2} position={[(r.x0 + r.x1) / 2, p.y, (r.z0 + r.z1) / 2]} receiveShadow renderOrder={1}>
+          <planeGeometry args={[r.x1 - r.x0, r.z1 - r.z0]} />
         </mesh>
       ))}
       {dashes.map((x) => (

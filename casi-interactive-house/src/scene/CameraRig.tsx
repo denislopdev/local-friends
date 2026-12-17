@@ -19,9 +19,9 @@ function homeDistance(aspect: number): number {
   // Perspective FOV is 30deg vertical; the diorama spans about 38 x 26 m on the ground.
   const vfov = THREE.MathUtils.degToRad(30);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-  const needV = 21 / Math.tan(vfov / 2);
-  const needH = 24 / Math.tan(hfov / 2);
-  return Math.max(46, Math.min(needV, 120), Math.min(needH, 130));
+  const needV = 16 / Math.tan(vfov / 2);
+  const needH = 19 / Math.tan(hfov / 2);
+  return Math.max(38, needV, needH);
 }
 
 export function CameraRig() {

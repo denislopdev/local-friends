@@ -1,6 +1,7 @@
 import { APPLIANCE_IDS } from './core/appliances';
 import { getLocalStats } from './core/stats';
 import { useGame } from './core/store';
+import { cameraApi } from './scene/cameraApi';
 import { actions } from './sim/actions';
 import { sim } from './sim/sim';
 import { snapshotBridge } from './scene/snapshot';
@@ -12,6 +13,7 @@ import { SPOTS } from './world/layout';
 export function installDebug() {
   const api = {
     store: useGame,
+    camera: cameraApi,
     sim,
     actions,
     APPLIANCE_IDS,

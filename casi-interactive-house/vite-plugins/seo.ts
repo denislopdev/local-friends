@@ -167,7 +167,7 @@ export function casiSeo(): Plugin {
       return html
         .replace('<!--CASI_HEAD-->', headTags())
         .replace('<!--CASI_SEO_CONTENT-->', seoContent())
-        .replace(/%CASI_OWNER_STATS%/g, c.analytics.ownerStatsScript)
+        .replace('<!--CASI_OWNER_STATS-->', c.analytics.ownerStatsScript ? `<script src="${c.analytics.ownerStatsScript}" defer></script>` : '')
         .replace(/%CASI_LOCALE%/g, c.seo.language);
     },
     configureServer(server) {
