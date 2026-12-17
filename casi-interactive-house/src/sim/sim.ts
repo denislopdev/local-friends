@@ -4,7 +4,7 @@ import { isBroken, isHealthy, getGame, useGame } from '../core/store';
 import { track } from '../core/events';
 import type { ApplianceId, CharacterId, TechPhase, XZ } from '../core/types';
 import { DOORS } from '../world/doors';
-import { FRONT_DOOR_IN, SPOT_BY_ID, VAN } from '../world/layout';
+import { FRONT_DOOR_IN, SPOT_BY_ID, VAN, spotForAppliance } from '../world/layout';
 import { Agent, type SimContext } from './agent';
 import { simBus } from './bus';
 
@@ -273,7 +273,7 @@ export class Sim {
   }
 
   private reactToBreak(id: ApplianceId) {
-    const spot = Object.values(SPOT_BY_ID).find((s) => s.appliance === id);
+    const spot = spotForAppliance(id);
     const awake = this.agents.filter((a) => a.anim !== 'sleep' && a.anim !== 'petSleep');
     const humans = awake.filter((a) => !a.pet);
     let responder: Agent | null = null;
@@ -488,7 +488,7 @@ export class Sim {
     let best = queue[0];
     let bd = Infinity;
     for (const id of queue) {
-      const sp = Object.values(SPOT_BY_ID).find((s) => s.appliance === id);
+      const sp = spotForAppliance(id);
       if (!sp) continue;
       const d = Math.hypot(tech.x - sp.approach[0], tech.z - sp.approach[1]);
       if (d < bd) {
@@ -496,7 +496,7 @@ export class Sim {
         best = id;
       }
     }
-    const sp = Object.values(SPOT_BY_ID).find((s) => s.appliance === best)!;
+    const sp = spotForAppliance(best)!;
     useGame.setState({ tech: { ...useGame.getState().tech, target: best, queue: queue.filter((q) => q !== best), phase: 'toAppliance' } });
     tech.anim = 'walk';
     const ok = tech.walkTo(sp.approach, () => {

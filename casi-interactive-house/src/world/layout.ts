@@ -383,6 +383,12 @@ export const SPOTS: Spot[] = [
   pet('petStroll2', 'front', [6.5, 8.5], [6.5, 8.5], 0, 0, 'petSit'),
 ];
 
+/** Standing spot used to reach an appliance (the range hood is serviced from the cooktop spot). */
+export function spotForAppliance(id: ApplianceId): Spot | undefined {
+  const key: ApplianceId = id === 'hood' ? 'cooktop' : id;
+  return SPOTS.find((s) => s.appliance === key);
+}
+
 export const SPOT_BY_ID = Object.fromEntries(SPOTS.map((s) => [s.id, s])) as Record<string, Spot>;
 
 export const ENTRY_POINT: XZ = [3.0, 6.2];

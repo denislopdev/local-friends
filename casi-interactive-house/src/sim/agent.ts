@@ -1,7 +1,7 @@
 import type { ApplianceId, CharacterId, XZ } from '../core/types';
 import { getGame } from '../core/store';
 import { getNav } from '../world/nav';
-import { SPOT_BY_ID, type PoseAnim, type Spot } from '../world/layout';
+import { SPOT_BY_ID, type PoseAnim, type Spot, spotForAppliance } from '../world/layout';
 import { pickActivity, type Step } from './schedule';
 import { simBus } from './bus';
 
@@ -352,7 +352,7 @@ export class Agent {
       this.step = null;
       this.steps = [];
     }
-    const target = Object.values(SPOT_BY_ID).find((s) => s.appliance === id);
+    const target = spotForAppliance(id);
     if (!target) {
       this.mode = 'idle';
       return;
