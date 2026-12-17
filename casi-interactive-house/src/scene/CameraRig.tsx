@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { cameraApi } from './cameraApi';
 import { applianceInfo } from './Furniture';
-import { APPLIANCE_BY_ID } from '../core/appliances';
 import { useGame } from '../core/store';
 import type { ApplianceId } from '../core/types';
 import type { OrbitControls as OC } from 'three-stdlib';
@@ -85,8 +84,6 @@ export function CameraRig() {
       focusAppliance(id: ApplianceId) {
         const info = applianceInfo[id];
         if (!info) return;
-        const meta = APPLIANCE_BY_ID[id];
-        void meta;
         const c = info.center.clone();
         // look at the appliance from in front of it, slightly above
         const az = info.yaw + THREE.MathUtils.degToRad(22);

@@ -40,7 +40,7 @@ export const ACTIVITIES: Activity[] = [
   act('man', 6.5, 9, 1, [S('vanity', 6, 9), S('coffee', 5, 8, { appliance: 'coffee' }), S(DINE, 20, 30)]),
   act('man', 9, 12, 3, [S('garageFridge', 3, 5, { appliance: 'garageFridge' }), S('workbench', 40, 70)]),
   act('man', 9, 12, 2, [S('carHood', 30, 50)]),
-  act('man', 9, 12, 2, [S('plant', 8, 12), SOFA_ONLY.length ? S(SOFA, 40, 60) : S(SOFA, 40, 60)]),
+  act('man', 9, 12, 2, [S('plant', 8, 12), S(SOFA, 40, 60)]),
   act('man', 9, 12, 1, [S('coffee', 5, 8, { appliance: 'coffee' }), S(PATIO, 30, 50)]),
   act('man', 12, 13.5, 3, [S('microwave', 5, 7, { appliance: 'microwave' }), S(DINE, 25, 35)]),
   act('man', 12, 13.5, 1, [S('fridge', 3, 5, { appliance: 'fridge' }), S(DINE, 25, 35)]),

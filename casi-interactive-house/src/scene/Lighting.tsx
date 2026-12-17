@@ -106,16 +106,16 @@ export function Lighting() {
         light.intensity = 2.6 * sunUp + 0.3 * dusk;
       } else {
         light.color.set('#8fb0ff');
-        light.intensity = 0.55 * smooth(-0.02, 0.4, -elev) + 0.18;
+        light.intensity = 0.8 * smooth(-0.02, 0.4, -elev) + 0.3;
       }
       light.castShadow = q.shadows;
     }
     if (hemi.current) {
-      hemi.current.intensity = 0.35 + 0.75 * sunUp;
+      hemi.current.intensity = 0.55 + 0.6 * sunUp;
       hemi.current.color.copy(sky).lerp(new THREE.Color('#ffffff'), 0.4);
       hemi.current.groundColor.set('#7a8a5a').lerp(new THREE.Color('#1e2733'), dark * 0.7);
     }
-    if (amb.current) amb.current.intensity = 0.16 + 0.34 * sunUp;
+    if (amb.current) amb.current.intensity = 0.3 + 0.25 * sunUp;
 
     // sun and moon discs
     const sd = 150;
@@ -159,7 +159,6 @@ export function Lighting() {
     lampShade.emissiveIntensity = 0.12 + glow * 0.95;
     lampBulb.emissiveIntensity = 0.1 + dark * 1.0;
     glassMat.emissiveIntensity = glow * 0.55;
-    void state;
   });
 
   return (

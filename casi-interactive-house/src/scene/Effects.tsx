@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { APPLIANCE_BY_ID } from '../core/appliances';
 import { getGame, useGame } from '../core/store';
-import type { ApplianceId, BreakdownKind } from '../core/types';
+import type { ApplianceId } from '../core/types';
 import { siteConfig } from '../config/site.config';
 import { qualitySettings } from '../core/quality';
 
@@ -361,10 +360,6 @@ export function ApplianceEffects({ id, size }: { id: ApplianceId; size: V3 }) {
   });
 
   const active = broken || fixed || intensity.current > 0;
-  const kind: BreakdownKind = APPLIANCE_BY_ID[id].breakdown;
-  void kind;
-  const [, force] = [0, 0];
-  void force;
   if (!active) return null;
   return (
     <group name={`fx-${id}`}>

@@ -9,7 +9,8 @@
  *                            repair booking for it.
  *                    >>> OWNER TO CONFIRM <<< which types you really service.
  *                    Until confirmed, all types below default to true so the
- *                    demo is complete.
+ *                    demo is complete, except small countertop appliances
+ *                    (coffee machine, toaster), which default to virtual-only.
  *    diagnosticFee   a number in CAD (e.g. 89) or null. null shows "Request a Quote".
  *    repairFrom      a number in CAD or null. null shows "Request a Quote".
  *    repairInfo      short, general, non-binding description of real repairs.

@@ -207,11 +207,9 @@ export function Walls() {
   }, [runtimes]);
 
   const dir = useMemo(() => new THREE.Vector3(), []);
-  const lookTarget = useRef(new THREE.Vector3(2, 0, -0));
 
   useFrame((state, dt) => {
     const mode = modeRef.current;
-    dir.set(camera.position.x - lookTarget.current.x, 0, camera.position.z - lookTarget.current.z);
     // camera direction measured from the house centre
     dir.set(camera.position.x - 3, 0, camera.position.z - 0).normalize();
     for (const r of runtimes) {

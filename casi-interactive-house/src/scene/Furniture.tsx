@@ -291,6 +291,5 @@ export function Furniture() {
   );
 }
 
-useGame.subscribe(() => undefined);
 void lampShade;
 void lampBulb;

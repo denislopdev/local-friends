@@ -114,7 +114,7 @@ export function privacyHtml() {
     `<p class="note">Template draft. The site owner should review this text (ideally with legal counsel) and confirm it matches the real data practices before launch.</p>
 <p>This policy explains how ${esc(c.company.name)} ("we") handles information on ${esc(c.company.domain)}.</p>
 <h2>What stays on your device</h2>
-<p>The site stores simple game statistics (such as how many appliances you broke) and your sound/quality preferences in your browser's local storage. This stays on your device and you can clear it at any time in your browser settings.</p>
+<p>The site stores simple game statistics (such as how many appliances you broke) in your browser's local storage. This stays on your device and you can clear it at any time in your browser settings.</p>
 <h2>Booking requests</h2>
 <p>If you submit the booking form, the details you enter (name, phone, email, city, postal code, appliance details, problem description, preferred date and any photos you attach) are sent to us only so we can contact you about your repair request. Booking requests are only sent when the owner has connected a booking service; otherwise the form tells you that nothing was sent.</p>
 <h2>Visitor statistics</h2>
