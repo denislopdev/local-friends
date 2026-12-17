@@ -20,7 +20,7 @@ function homeDistance(aspect: number): number {
   const vfov = THREE.MathUtils.degToRad(30);
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
   const needV = 16 / Math.tan(vfov / 2);
-  const needH = 19 / Math.tan(hfov / 2);
+  const needH = 13 / Math.tan(hfov / 2);
   return Math.max(38, needV, needH);
 }
 
@@ -105,7 +105,7 @@ export function CameraRig() {
       },
       zoom(f) {
         const { s, t } = current();
-        const d = THREE.MathUtils.clamp(s.radius * f, 7, 135);
+        const d = THREE.MathUtils.clamp(s.radius * f, 7, 170);
         animateTo(s.theta, s.phi, d, t, 0.35);
       },
       getView() {
@@ -201,7 +201,7 @@ export function CameraRig() {
       zoomSpeed={0.9}
       panSpeed={0.9}
       minDistance={6}
-      maxDistance={135}
+      maxDistance={170}
       minPolarAngle={THREE.MathUtils.degToRad(12)}
       maxPolarAngle={THREE.MathUtils.degToRad(84)}
       screenSpacePanning={false}

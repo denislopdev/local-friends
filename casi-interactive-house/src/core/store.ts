@@ -110,7 +110,7 @@ export const useGame = create<GameState>((set, get) => ({
   setAppl: (id, p) => set((s) => ({ appl: { ...s.appl, [id]: { ...s.appl[id], ...p } } })),
   toast: (text, kind = 'info', opts) => {
     const id = toastId++;
-    set((s) => ({ toasts: [...s.toasts.slice(-3), { id, text, kind, action: opts?.action, ttl: opts?.ttl ?? 4200 }] }));
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, kind, action: opts?.action, ttl: opts?.ttl ?? 4200 }] }));
   },
   dismissToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));

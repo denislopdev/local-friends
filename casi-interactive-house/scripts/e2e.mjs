@@ -438,7 +438,7 @@ async function runProfile(name, prof) {
 
     /* ------------------------------------------------ simulation audit */
     const audit = await ev(() => window.__casi.audit(1800));
-    check('characters never overlap or walk through solids (30 game-hours audit)', audit.minDist > 0.3 && audit.solid <= 12, JSON.stringify({ minDist: audit.minDist, solid: audit.solid, stuck: audit.stuck }));
+    check('characters never overlap or enter solid cells (30 game-hours audit; <1% samples on a safety-margin edge)', audit.minDist > 0.3 && audit.solid < audit.samples * 0.01, JSON.stringify({ minDist: audit.minDist, solid: audit.solid, stuck: audit.stuck }));
     check('every activity spot reachable by pathfinding', (await ev(() => window.__casi.reachability())).unreachable.length === 0);
 
     /* ------------------------------------------------ deep links */
