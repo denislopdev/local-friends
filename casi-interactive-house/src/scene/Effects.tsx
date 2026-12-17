@@ -125,7 +125,7 @@ const LAYOUTS: Record<ApplianceId, Layout> = {
   },
 };
 
-const sphere = new THREE.IcosahedronGeometry(1, 0);
+const sphere = new THREE.IcosahedronGeometry(1, 1);
 const tmp = new THREE.Object3D();
 const col = new THREE.Color();
 
@@ -355,7 +355,7 @@ export function ApplianceEffects({ id, size }: { id: ApplianceId; size: V3 }) {
     const cap = Math.min(siteConfig.game.maxActiveEffects, q.effectCap);
     const list = (Object.keys(g.appl) as ApplianceId[])
       .filter((k) => ['broken', 'awaiting', 'repairing'].includes(g.appl[k].state))
-      .sort((x, y) => g.appl[x].since - g.appl[y].since);
+      .sort((x, y) => (y === g.selected ? 1 : 0) - (x === g.selected ? 1 : 0) || g.appl[x].since - g.appl[y].since);
     full.current = list.indexOf(id) < cap;
     sparkleRef.current = a.state === 'fixed' ? Math.max(0, 1 - (performance.now() - a.since) / 1800) : 0;
   });

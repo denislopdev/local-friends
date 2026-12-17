@@ -85,8 +85,11 @@ export class Agent {
     this.moving = false;
   }
 
+  /** brief pass-through window used only to break a real deadlock */
+  passThrough = 0;
+
   get ghost() {
-    return this.mode === 'doing' && GHOST_ANIMS.has(this.anim);
+    return this.passThrough > 0 || (this.mode === 'doing' && GHOST_ANIMS.has(this.anim));
   }
 
   say(text: string, secs = 1.8) {
@@ -372,6 +375,7 @@ export class Agent {
   }
 
   private follow(dt: number, others: Agent[]) {
+    if (this.passThrough > 0) this.passThrough = Math.max(0, this.passThrough - dt);
     if (this.path.length === 0 || this.pi >= this.path.length) {
       this.finishPath();
       return;
@@ -399,7 +403,7 @@ export class Agent {
     let lateralZ = 0;
     let blockedNow = false;
     for (const o of others) {
-      if (o === this || !o.visible || o.ghost) continue;
+      if (o === this || !o.visible || o.ghost || this.passThrough > 0) continue;
       const ox = o.x - this.x;
       const oz = o.z - this.z;
       const d = Math.hypot(ox, oz);
@@ -422,7 +426,7 @@ export class Agent {
     const nav = getNav();
     let nx = this.x + mx;
     let nz = this.z + mz;
-    if (!nav.isWalkable(nx, nz)) {
+    if (nav.isWalkable(this.x, this.z) && !nav.isWalkable(nx, nz)) {
       if (nav.isWalkable(this.x + mx, this.z)) nz = this.z;
       else if (nav.isWalkable(this.x, this.z + mz)) nx = this.x;
       else {
@@ -432,7 +436,7 @@ export class Agent {
     }
     // hard separation: never overlap another walking/standing agent
     for (const o of others) {
-      if (o === this || !o.visible || o.ghost) continue;
+      if (o === this || !o.visible || o.ghost || this.passThrough > 0) continue;
       const minD = (this.radius + o.radius) * 0.92;
       const d = Math.hypot(nx - o.x, nz - o.z);
       const cur = Math.hypot(this.x - o.x, this.z - o.z);
@@ -461,6 +465,7 @@ export class Agent {
       this.stuck = 0;
       this.blocked = 0;
       this.stuckEvents++;
+      this.passThrough = 3;
       const goal = this.path[this.path.length - 1];
       const np = getNav().findPath([this.x, this.z], goal);
       if (np) {
