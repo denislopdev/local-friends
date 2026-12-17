@@ -7,44 +7,23 @@ Usage:
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-FTP_FILE = ROOT / "FTP Accounts.txt"
-
-
-def ftp_creds() -> dict[str, str]:
-    text = FTP_FILE.read_text(encoding="utf-8", errors="ignore")
-    data: dict[str, str] = {}
-    for line in text.splitlines():
-        if ":" not in line:
-            continue
-        k, v = line.split(":", 1)
-        data[k.strip().lower()] = v.strip()
-    return {
-        "host": data.get("ftp server") or data.get("server") or "",
-        "user": data.get("ftp username") or data.get("username") or "",
-        "password": data.get("ftp password") or data.get("password") or "",
-    }
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ftp_util import connect_ftp, load_ftp_creds
 
 
 def fetch_secret() -> str:
-    import ftplib
-    import io
-
-    creds = ftp_creds()
+    creds = load_ftp_creds()
     buf = io.BytesIO()
-    ftp = ftplib.FTP()
-    ftp.connect(creds["host"], 21, timeout=60)
-    ftp.login(creds["user"], creds["password"])
-    ftp.set_pasv(True)
+    ftp = connect_ftp(creds, timeout=60)
     ftp.retrbinary("RETR private/data/notes_secret.php", buf.write)
     ftp.quit()
     text = buf.getvalue().decode("utf-8", "ignore")
-    # file content: <?php\nreturn 'SECRET';\n
     start = text.find("'")
     end = text.rfind("'")
     if start < 0 or end <= start:

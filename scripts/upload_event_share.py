@@ -6,36 +6,22 @@ from __future__ import annotations
 import ftplib
 import io
 import json
+import sys
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ftp_util import connect_ftp, load_ftp_creds
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-FTP_FILE = ROOT / "FTP Accounts.txt"
 
 FILES = [
     "index.html",
     "assets/css/app.css",
     "assets/js/app.js",
     "assets/js/i18n.js",
-    "api/_seed_demo.php",
-    "api/_patch_uevent_bodies.php",
 ]
-
-
-def ftp_creds() -> dict[str, str]:
-    text = FTP_FILE.read_text(encoding="utf-8", errors="ignore")
-    data: dict[str, str] = {}
-    for line in text.splitlines():
-        if ":" not in line:
-            continue
-        k, v = line.split(":", 1)
-        data[k.strip().lower()] = v.strip()
-    return {
-        "host": data.get("ftp server") or data.get("server") or "",
-        "user": data.get("ftp username") or data.get("username") or "",
-        "password": data.get("ftp password") or data.get("password") or "",
-    }
 
 
 def ftp_mkdirs(ftp: ftplib.FTP, remote_dir: str) -> None:
@@ -61,15 +47,9 @@ def fetch_secret(ftp: ftplib.FTP) -> str:
 
 
 def main() -> None:
-    creds = ftp_creds()
-    ftp = ftplib.FTP()
-    ftp.connect(creds["host"], 21, timeout=120)
-    ftp.login(creds["user"], creds["password"])
-    ftp.set_pasv(True)
-    try:
-        ftp.sendcmd("OPTS UTF8 ON")
-    except ftplib.error_perm:
-        pass
+    creds = load_ftp_creds()
+    print(f"Connecting to {creds['host']} via FTP_TLS ...")
+    ftp = connect_ftp(creds)
 
     for rel in FILES:
         local = SITE / rel
@@ -82,15 +62,25 @@ def main() -> None:
             ftp.storbinary(f"STOR {rel.replace(chr(92), '/')}", f)
         print("uploaded", rel)
 
+    # Best-effort cleanup of retired one-shot seed endpoint if still on the host.
+    try:
+        ftp.delete("api/_seed_demo.php")
+        print("removed api/_seed_demo.php from host")
+    except Exception:
+        pass
+
     token = fetch_secret(ftp)
     ftp.quit()
 
-    url = f"https://localfriends.ca/api/_patch_uevent_bodies.php?token={token}"
-    req = urllib.request.Request(url, headers={"User-Agent": "LocalFriendsPatch/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        print("patch:", r.read().decode())
+    patch_path = SITE / "api" / "_patch_uevent_bodies.php"
+    if patch_path.is_file():
+        url = f"https://localfriends.ca/api/_patch_uevent_bodies.php?token={token}"
+        req = urllib.request.Request(url, headers={"User-Agent": "LocalFriendsPatch/1.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            print("patch:", r.read().decode())
+    else:
+        print("skip patch: api/_patch_uevent_bodies.php not present locally")
 
-    # quick smoke: feed should include body + source local
     with urllib.request.urlopen(
         "https://localfriends.ca/api/uevents.php?action=feed&limit=5",
         timeout=30,

@@ -3,36 +3,21 @@
 
 from __future__ import annotations
 
-import ftplib
 import sys
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ftp_util import connect_ftp, load_ftp_creds
+
 ROOT = Path(__file__).resolve().parents[1]
-FTP_FILE = ROOT / "FTP Accounts.txt"
 
 
-def load_ftp_creds() -> dict[str, str]:
-    text = FTP_FILE.read_text(encoding="utf-8", errors="ignore")
-    data: dict[str, str] = {}
-    for line in text.splitlines():
-        if ":" not in line:
-            continue
-        k, v = line.split(":", 1)
-        data[k.strip().lower()] = v.strip()
-    user = data.get("ftp username") or data.get("username")
-    host = data.get("ftp server") or data.get("server")
-    password = data.get("ftp password") or data.get("password")
-    if not all([user, host, password]):
-        raise SystemExit("Could not parse FTP Accounts.txt")
-    return {"user": user, "host": host, "password": password}
-
-
-def walk(ftp: ftplib.FTP, remote: str, local: Path, stats: dict[str, int], errors: list[str]) -> None:
+def walk(ftp, remote: str, local: Path, stats: dict[str, int], errors: list[str]) -> None:
     local.mkdir(parents=True, exist_ok=True)
     try:
         entries = list(ftp.mlsd(remote or "."))
-    except ftplib.error_perm as e:
+    except Exception as e:
         errors.append(f"list {remote}: {e}")
         return
     for name, facts in entries:
@@ -59,16 +44,8 @@ def main() -> None:
     creds = load_ftp_creds()
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
     dest = ROOT / "backups" / f"site-{stamp}"
-    print(f"Connecting to {creds['host']} ...")
-    ftp = ftplib.FTP()
-    ftp.connect(creds["host"], 21, timeout=120)
-    ftp.login(creds["user"], creds["password"])
-    ftp.set_pasv(True)
-    try:
-        ftp.sendcmd("OPTS UTF8 ON")
-    except Exception:
-        pass
-
+    print(f"Connecting to {creds['host']} via FTP_TLS ...")
+    ftp = connect_ftp(creds)
     stats = {"files": 0, "bytes": 0}
     errors: list[str] = []
     walk(ftp, "", dest, stats, errors)

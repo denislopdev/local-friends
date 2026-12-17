@@ -9,28 +9,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ftp_util import connect_ftp, load_ftp_creds
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-FTP_FILE = ROOT / "FTP Accounts.txt"
 
 # Keep these at the FTP root when archiving the old site.
 KEEP_ROOT = {"_archive", "cgi-bin", ".well-known"}
-
-
-def load_ftp_creds() -> dict[str, str]:
-    text = FTP_FILE.read_text(encoding="utf-8", errors="ignore")
-    data: dict[str, str] = {}
-    for line in text.splitlines():
-        if ":" not in line:
-            continue
-        k, v = line.split(":", 1)
-        data[k.strip().lower()] = v.strip()
-    user = data.get("ftp username") or data.get("username")
-    host = data.get("ftp server") or data.get("server")
-    password = data.get("ftp password") or data.get("password")
-    if not all([user, host, password]):
-        raise SystemExit("Could not parse FTP Accounts.txt")
-    return {"user": user, "host": host, "password": password}
 
 
 def ftp_mkdirs(ftp: ftplib.FTP, remote_dir: str) -> None:
@@ -72,7 +58,6 @@ def list_root(ftp: ftplib.FTP) -> list[tuple[str, str]]:
         return out
     except ftplib.error_perm:
         pass
-    # Fallback LIST parse
     lines: list[str] = []
     ftp.retrlines("LIST", lines.append)
     for line in lines:
@@ -115,15 +100,8 @@ def main() -> None:
 
     creds = load_ftp_creds()
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
-    print(f"Connecting to {creds['host']} as {creds['user']} ...")
-    ftp = ftplib.FTP()
-    ftp.connect(creds["host"], 21, timeout=120)
-    ftp.login(creds["user"], creds["password"])
-    ftp.set_pasv(True)
-    try:
-        ftp.sendcmd("OPTS UTF8 ON")
-    except Exception:
-        pass
+    print(f"Connecting to {creds['host']} as {creds['user']} via FTP_TLS ...")
+    ftp = connect_ftp(creds)
 
     print("PWD:", ftp.pwd())
     print("Archiving current web root ...")
@@ -146,13 +124,11 @@ def main() -> None:
         except Exception as e:
             errors.append(f"{rel}: {e}")
 
-    # Writable runtime dirs
     for d in ("private/cache", "private/data", "private/cache/rl"):
         ftp_mkdirs(ftp, d)
         try_chmod(ftp, d, "0755")
     try_chmod(ftp, "private", "0755")
 
-    # Marker so we know what is live
     note = (
         f"Local Friends Connecting Canada\n"
         f"Deployed: {stamp}\n"
